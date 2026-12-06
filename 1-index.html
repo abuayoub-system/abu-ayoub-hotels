@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abu Ayoub Hotels & Tours</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b1f3f;--navy2:#13305e;--gold:#c9a24b;--gold2:#e6c878;--bg:#f5f3ee;--ink:#1a2233;--mut:#6b7385;--red:#b3392f;--grn:#2e7d4f}
+*{box-sizing:border-box}
+body{margin:0;font-family:Cairo,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px #0004}
+.bar{max-width:1150px;margin:auto;display:flex;align-items:center;gap:10px;padding:10px 14px;flex-wrap:wrap}
+.logo{font-weight:700;color:var(--gold2);font-size:20px;cursor:pointer;margin-inline-end:auto}
+.nav a,.nav button{color:#fff;background:none;border:0;font:inherit;cursor:pointer;padding:6px 10px;border-radius:8px}
+.nav a:hover,.nav button:hover{background:#ffffff1a}
+main{max-width:1150px;margin:auto;padding:18px 14px 60px}
+.hero{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:18px;padding:34px 22px;margin-bottom:22px;border:1px solid var(--gold)}
+.hero h1{margin:0 0 8px;color:var(--gold2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px #0001;display:flex;flex-direction:column}
+.card img{width:100%;height:170px;object-fit:cover;background:#ddd}
+.card .b{padding:12px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{margin:0;color:var(--navy)}
+.mut{color:var(--mut);font-size:14px}
+.price{color:var(--gold);font-weight:700;font-size:18px}
+.btn{background:var(--gold);color:var(--navy);border:0;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn:hover{background:var(--gold2)}
+.btn.s{background:var(--navy);color:#fff}
+.btn.r{background:var(--red);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+input,select,textarea{font:inherit;padding:9px 10px;border:1px solid #cfd3dc;border-radius:9px;width:100%;background:#fff}
+label{display:block;font-size:14px;margin:8px 0 3px;color:var(--navy);font-weight:600}
+.panel{background:#fff;border-radius:14px;padding:18px;box-shadow:0 2px 10px #0001;margin-bottom:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{border:1px solid var(--navy);background:#fff;color:var(--navy);padding:7px 14px;border-radius:20px;font:inherit;cursor:pointer}
+.tabs button.on{background:var(--navy);color:var(--gold2)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px;border-bottom:1px solid #e5e7ee;text-align:start;vertical-align:top}
+th{background:var(--navy);color:#fff}
+.tw{overflow-x:auto;border-radius:10px}
+.tag{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;color:#fff;background:var(--mut)}
+.tag.confirmed{background:var(--grn)}.tag.pending{background:#b8860b}.tag.cancelled{background:var(--red)}.tag.completed{background:var(--navy2)}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--navy);color:#fff;border-radius:12px;padding:14px;border-bottom:3px solid var(--gold)}
+.stat b{display:block;font-size:24px;color:var(--gold2)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 20px;border-radius:12px;display:none;z-index:99;border:1px solid var(--gold);max-width:90vw}
+.modal{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:50;padding:12px}
+.modal>div{background:#fff;border-radius:16px;padding:20px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
+footer{text-align:center;padding:24px;color:var(--mut);font-size:14px;border-top:3px solid var(--gold);background:#fff}
+.stars{color:var(--gold)}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<div class="logo" onclick="go('home')" id="brand"></div>
+<nav class="nav" id="nav"></nav>
+</div></header>
+<main id="app"></main>
+<footer>Designed &amp; Developed by Abdullah Ayoub</footer>
+<div id="toast"></div>
+<script>
+const API = "https://script.google.com/macros/s/AKfycbxTTeGonGaWvL3ZGJ2gWxzEo4nW4a2QZPsD3V5EvStcccUGSxkPyJ8KcFBX1jYUClNDRg/exec";
+let L = localStorage.lang || 'ar', TOKEN = localStorage.token || '', USER = null, CAT = null, VIEW = 'home', PARAM = null;
+const T = {
+ home:['الرئيسية','Home'],hotels:['الفنادق','Hotels'],trips:['الرحلات','Trips'],mybk:['حجوزاتي','My bookings'],admin:['لوحة الإدارة','Admin'],
+ login:['تسجيل الدخول','Login'],register:['إنشاء حساب','Register'],logout:['خروج','Logout'],
+ name:['الاسم','Name'],email:['البريد الإلكتروني','Email'],phone:['الهاتف','Phone'],password:['كلمة المرور','Password'],
+ night:['ليلة','night'],perNight:['للّيلة','per night'],perPerson:['للفرد','per person'],book:['احجز','Book'],details:['التفاصيل','Details'],
+ checkin:['الوصول','Check-in'],checkout:['المغادرة','Check-out'],guests:['عدد الأفراد','Guests'],travelers:['عدد المسافرين','Travelers'],
+ total:['الإجمالي','Total'],paid:['المدفوع','Paid'],status:['الحالة','Status'],cancel:['إلغاء','Cancel'],pay:['ادفع الآن','Pay now'],
+ search:['بحث','Search'],city:['المدينة','City'],allCities:['كل المدن','All cities'],guestsMin:['عدد الأفراد','Guests'],
+ policy:['سياسة الإلغاء','Cancellation policy'],seats:['مقاعد متبقية','seats left'],date:['الموعد','Date'],days:['أيام','days'],
+ pending:['قيد الدفع','Pending'],confirmed:['مؤكد','Confirmed'],cancelled:['ملغي','Cancelled'],completed:['مكتمل','Completed'],
+ noRes:['لا توجد نتائج','No results'],loginFirst:['سجّل الدخول أولاً','Please log in first'],
+ cardNo:['رقم البطاقة (محاكاة)','Card number (demo)'],method:['طريقة الدفع','Payment method'],card:['بطاقة','Card'],cash:['نقداً','Cash'],
+ save:['حفظ','Save'],add:['إضافة','Add'],edit:['تعديل','Edit'],del:['حذف','Delete'],close:['إغلاق','Close'],
+ customers:['العملاء','Customers'],bookings:['الحجوزات','Bookings'],payments:['المدفوعات','Payments'],rooms:['الغرف','Rooms'],
+ revenue:['صافي الإيراد','Net revenue'],confirm:['تأكيد','Confirm'],block:['حظر','Block'],unblock:['تفعيل','Activate'],
+ setup:['إعداد كلمة سر المدير','Set up admin password'],stars:['نجوم','stars'],room:['غرفة','Room'],hotel:['فندق','Hotel'],trip:['رحلة','Trip'],
+ ref:['رقم الحجز','Ref'],item:['البند','Item'],amount:['المبلغ','Amount'],record:['تسجيل دفعة','Record payment'],
+ cancelled_ok:['تم الإلغاء','Cancelled'],fee:['رسوم','Fee'],refund:['مسترد','Refund'],hero1:['اكتشف مصر بأناقة','Discover Egypt in style'],hero2:['احجز فندقك ورحلتك السياحية في دقائق','Book your hotel and tour in minutes'],
+ nameAr:['الاسم بالعربي','Name (AR)'],nameEn:['الاسم بالإنجليزي','Name (EN)'],descAr:['الوصف عربي','Description (AR)'],descEn:['الوصف إنجليزي','Description (EN)'],image:['رابط الصورة','Image URL'],
+ type:['النوع','Type'],capacity:['السعة','Capacity'],units:['عدد الوحدات','Units'],amen:['المرافق','Amenities'],start:['تاريخ البدء','Start date'],cap:['الطاقة','Capacity'],
+ price:['السعر','Price'],active:['فعّال','Active'],hid:['الفندق','Hotel'],unavailable:['غير متاح في هذه التواريخ','Not available for these dates']
+};
+const t = k => (T[k]||[k,k])[L==='ar'?0:1];
+const pick = (o,k) => o[k+(L==='ar'?'Ar':'En')];
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m){const e=document.getElementById('toast');e.textContent=m;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)}
+async function api(action,data={}){
+  const r = await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,token:TOKEN},data))});
+  const j = await r.json();
+  if(!j.ok){ if(j.error==='AUTH'){TOKEN='';USER=null;localStorage.removeItem('token');render();throw new Error(t('loginFirst'))} throw new Error(j.error) }
+  return j.data;
+}
+const money = n => Number(n).toLocaleString('en-US')+' '+(L==='ar'?'ج.م':'EGP');
+function setLang(l){L=l;localStorage.lang=l;document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';render()}
+function go(v,p){VIEW=v;PARAM=p||null;window.scrollTo(0,0);render()}
+function status(s){return `<span class="tag ${esc(s)}">${esc(t(s))}</span>`}
+function nav(){
+  let h=`<a onclick="go('home')">${t('home')}</a><a onclick="go('hotels')">${t('hotels')}</a><a onclick="go('trips')">${t('trips')}</a>`;
+  if(USER){ h+=`<a onclick="go('mybk')">${t('mybk')}</a>`; if(USER.role==='admin')h+=`<a onclick="go('admin')">${t('admin')}</a>`; h+=`<button onclick="logout()">${t('logout')} (${esc(USER.name)})</button>`}
+  else h+=`<a onclick="go('login')">${t('login')}</a><a onclick="go('register')">${t('register')}</a>`;
+  h+=`<button onclick="setLang('${L==='ar'?'en':'ar'}')">${L==='ar'?'English':'العربية'}</button>`;
+  document.getElementById('nav').innerHTML=h;
+  document.getElementById('brand').textContent=CAT?CAT.settings['brand'+(L==='ar'?'Ar':'En')]:'';
+}
+async function logout(){try{await api('logout')}catch(e){}TOKEN='';USER=null;localStorage.removeItem('token');go('home')}
+async function render(){
+  const app=document.getElementById('app');
+  try{
+    if(!CAT) CAT=await api('catalog');
+    if(TOKEN&&!USER){try{USER=await api('me')}catch(e){}}
+    nav();
+    const v={home,hotels,hotel,trips,trip,login,register,mybk,admin}[VIEW];
+    app.innerHTML=await v();
+    if(window.after){window.after();window.after=null}
+  }catch(e){app.innerHTML=`<div class="panel">${esc(e.message)}</div>`}
+}
+function stars(n){return '<span class="stars">'+'★'.repeat(n)+'</span>'}
+function hotelCard(h){
+  const rs=CAT.rooms.filter(r=>r.hotelId===h.id), min=rs.length?Math.min(...rs.map(r=>r.pricePerNight)):0;
+  return `<div class="card"><img src="${esc(h.image)}" alt="" loading="lazy"><div class="b"><h3>${esc(pick(h,'name'))}</h3><div>${stars(h.stars)} <span class="mut">${esc(h.city)}</span></div><div class="mut">${esc(pick(h,'desc'))}</div><div class="price">${min?money(min)+' '+t('perNight'):''}</div><button class="btn" onclick="go('hotel','${h.id}')">${t('details')}</button></div></div>`}
+function tripCard(x){
+  return `<div class="card"><img src="${esc(x.image)}" alt="" loading="lazy"><div class="b"><h3>${esc(pick(x,'title'))}</h3><div class="mut">${esc(x.destination)} • ${x.days} ${t('days')} • ${esc(x.startDate)}</div><div class="mut">${esc(pick(x,'desc'))}</div><div class="price">${money(x.pricePerPerson)} ${t('perPerson')}</div><div class="mut">${x.seatsLeft} ${t('seats')}</div><button class="btn" onclick="go('trip','${x.id}')">${t('details')}</button></div></div>`}
+async function home(){
+  return `<div class="hero"><h1>${t('hero1')}</h1><p>${t('hero2')}</p><button class="btn" onclick="go('hotels')">${t('hotels')}</button> <button class="btn s" style="border:1px solid var(--gold)" onclick="go('trips')">${t('trips')}</button></div>
+  <h2>${t('hotels')}</h2><div class="grid">${CAT.hotels.slice(0,3).map(hotelCard).join('')}</div>
+  <h2>${t('trips')}</h2><div class="grid">${CAT.trips.slice(0,3).map(tripCard).join('')}</div>`}
+async function hotels(){
+  const cities=[...new Set(CAT.hotels.map(h=>h.city))];
+  window.after=()=>{document.getElementById('hq').oninput=document.getElementById('hc').onchange=document.getElementById('hg').oninput=filt;filt()};
+  window.filt=()=>{
+    const q=document.getElementById('hq').value.toLowerCase(),c=document.getElementById('hc').value,g=Number(document.getElementById('hg').value||0);
+    const list=CAT.hotels.filter(h=>(!c||h.city===c)&&(!q||(h.nameAr+h.nameEn+h.city).toLowerCase().includes(q))&&(!g||CAT.rooms.some(r=>r.hotelId===h.id&&r.capacity>=g)));
+    document.getElementById('hl').innerHTML=list.length?list.map(hotelCard).join(''):`<div class="panel">${t('noRes')}</div>`};
+  return `<div class="panel"><div class="row"><div><label>${t('search')}</label><input id="hq"></div><div><label>${t('city')}</label><select id="hc"><option value="">${t('allCities')}</option>${cities.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div><div><label>${t('guestsMin')}</label><input id="hg" type="number" min="1"></div></div></div><div class="grid" id="hl"></div>`}
+async function hotel(){
+  const h=CAT.hotels.find(x=>x.id===PARAM), rs=CAT.rooms.filter(r=>r.hotelId===h.id);
+  const today=new Date().toISOString().slice(0,10);
+  return `<div class="panel"><img src="${esc(h.image)}" style="width:100%;max-height:340px;object-fit:cover;border-radius:12px"><h2>${esc(pick(h,'name'))} ${stars(h.stars)}</h2><div class="mut">${esc(h.city)}</div><p>${esc(pick(h,'desc'))}</p><div class="mut"><b>${t('policy')}:</b> ${esc(CAT.settings['cancelPolicy'+(L==='ar'?'Ar':'En')])}</div></div>
+  <div class="panel"><div class="row"><div><label>${t('checkin')}</label><input type="date" id="ci" min="${today}"></div><div><label>${t('checkout')}</label><input type="date" id="co" min="${today}"></div></div></div>
+  <div class="grid">${rs.map(r=>`<div class="card"><img src="${esc(r.image)}" loading="lazy"><div class="b"><h3>${esc(pick(r,'name'))}</h3><div class="mut">${t('capacity')}: ${r.capacity} • ${esc(pick(r,'amenities'))}</div><div class="price">${money(r.pricePerNight)} ${t('perNight')}</div><label>${t('guests')}</label><input type="number" min="1" max="${r.capacity}" value="1" id="g_${r.id}"><button class="btn" onclick="bookRoom('${r.id}')">${t('book')}</button></div></div>`).join('')}</div>`}
+async function bookRoom(id){
+  if(!USER){toast(t('loginFirst'));return go('login')}
+  const ci=document.getElementById('ci').value,co=document.getElementById('co').value;
+  try{
+    const av=await api('availability',{roomId:id,checkIn:ci,checkOut:co}); if(av.left<=0)return toast(t('unavailable'));
+    const b=await api('book',{type:'hotel',itemId:id,checkIn:ci,checkOut:co,travelers:document.getElementById('g_'+id).value});
+    toast(t('ref')+': '+b.ref); go('mybk')
+  }catch(e){toast(e.message)}
+}
+async function trips(){return `<div class="grid">${CAT.trips.map(tripCard).join('')}</div>`}
+async function trip(){
+  const x=CAT.trips.find(y=>y.id===PARAM);
+  return `<div class="panel"><img src="${esc(x.image)}" style="width:100%;max-height:340px;object-fit:cover;border-radius:12px"><h2>${esc(pick(x,'title'))}</h2><div class="mut">${esc(x.destination)} • ${x.days} ${t('days')} • ${esc(x.startDate)}</div><p>${esc(pick(x,'desc'))}</p><div class="price">${money(x.pricePerPerson)} ${t('perPerson')}</div><div class="mut">${x.seatsLeft} ${t('seats')}</div>
+  <div class="mut"><b>${t('policy')}:</b> ${esc(CAT.settings['tripPolicy'+(L==='ar'?'Ar':'En')])}</div>
+  <label>${t('travelers')}</label><input type="number" id="pax" min="1" max="${x.seatsLeft}" value="1"><br><br><button class="btn" onclick="bookTrip('${x.id}')">${t('book')}</button></div>`}
+async function bookTrip(id){
+  if(!USER){toast(t('loginFirst'));return go('login')}
+  try{const b=await api('book',{type:'trip',itemId:id,travelers:document.getElementById('pax').value});CAT=null;toast(t('ref')+': '+b.ref);go('mybk')}catch(e){toast(e.message)}
+}
+async function login(){
+  return `<div class="panel" style="max-width:420px;margin:auto"><h2>${t('login')}</h2><label>${t('email')}</label><input id="e" type="email"><label>${t('password')}</label><input id="p" type="password"><br><br><button class="btn" onclick="doLogin()">${t('login')}</button> <a href="#" onclick="go('register');return false">${t('register')}</a></div>`}
+async function doLogin(){try{const r=await api('login',{email:e.value,password:p.value});TOKEN=r.token;USER=r.user;localStorage.token=TOKEN;go(USER.role==='admin'?'admin':'home')}catch(x){toast(x.message)}}
+async function register(){
+  return `<div class="panel" style="max-width:420px;margin:auto"><h2>${t('register')}</h2><label>${t('name')}</label><input id="n"><label>${t('email')}</label><input id="e" type="email"><label>${t('phone')}</label><input id="ph"><label>${t('password')}</label><input id="p" type="password"><br><br><button class="btn" onclick="doReg()">${t('register')}</button></div>`}
+async function doReg(){try{const r=await api('register',{name:n.value,email:e.value,phone:ph.value,password:p.value});TOKEN=r.token;USER=r.user;localStorage.token=TOKEN;go('home')}catch(x){toast(x.message)}}
+async function mybk(){
+  if(!USER)return `<div class="panel">${t('loginFirst')}</div>`;
+  const bs=await api('myBookings');
+  if(!bs.length)return `<div class="panel">${t('noRes')}</div>`;
+  return `<h2>${t('mybk')}</h2><div class="tw"><table><tr><th>${t('ref')}</th><th>${t('item')}</th><th>${t('date')}</th><th>${t('total')}</th><th>${t('paid')}</th><th>${t('status')}</th><th></th></tr>${bs.map(b=>`<tr><td>${esc(b.ref)}</td><td>${esc(pick(b,'itemName'))}</td><td>${esc(b.checkIn)}${b.checkOut?' → '+esc(b.checkOut):''}</td><td>${money(b.total)}</td><td>${money(b.paid)}</td><td>${status(b.status)}</td><td>${b.status==='pending'?`<button class="btn" onclick="payModal('${b.id}',${b.total})">${t('pay')}</button> `:''}${b.status!=='cancelled'&&b.status!=='completed'?`<button class="btn r" onclick="cancelB('${b.id}')">${t('cancel')}</button>`:''}</td></tr>`).join('')}</table></div>`}
+function payModal(id,total){
+  const m=document.createElement('div');m.className='modal';m.innerHTML=`<div><h3>${t('pay')} — ${money(total)}</h3><label>${t('method')}</label><select id="pm"><option value="card">${t('card')}</option></select><label>${t('cardNo')}</label><input id="cn" inputmode="numeric" maxlength="19" placeholder="4242 4242 4242 4242"><br><br><button class="btn" id="pgo">${t('pay')}</button> <button class="btn s" onclick="this.closest('.modal').remove()">${t('close')}</button></div>`;
+  document.body.appendChild(m);
+  document.getElementById('pgo').onclick=async()=>{const d=document.getElementById('cn').value.replace(/\D/g,'');if(d.length<12)return toast('Card number?');
+    try{await api('pay',{bookingId:id,method:'card',last4:d.slice(-4)});m.remove();toast(t('confirmed'));render()}catch(e){toast(e.message)}}
+}
+async function cancelB(id){
+  if(!confirm(t('policy')+':\n'+(CAT.settings['cancelPolicy'+(L==='ar'?'Ar':'En')])+'\n\n'+t('cancel')+'?'))return;
+  try{const r=await api('cancel',{bookingId:id});toast(t('cancelled_ok')+' • '+t('fee')+': '+money(r.fee)+' • '+t('refund')+': '+money(r.refund));render()}catch(e){toast(e.message)}
+}
+/* ---------- admin ---------- */
+let ATAB='stats';
+const FORMS={
+ hotels:[['nameAr','nameAr'],['nameEn','nameEn'],['city','city'],['stars','stars','number'],['descAr','descAr'],['descEn','descEn'],['image','image']],
+ rooms:[['hotelId','hid','select:hotels'],['nameAr','nameAr'],['nameEn','nameEn'],['type','type'],['capacity','capacity','number'],['pricePerNight','price','number'],['totalUnits','units','number'],['amenitiesAr','amen'],['amenitiesEn','amen'],['image','image']],
+ trips:[['titleAr','nameAr'],['titleEn','nameEn'],['destination','city'],['startDate','start','date'],['days','days','number'],['pricePerPerson','price','number'],['capacity','cap','number'],['descAr','descAr'],['descEn','descEn'],['image','image']]
+};
+async function admin(){
+  if(!USER||USER.role!=='admin'){
+    const st=await api('adminStatus');
+    if(!st.initialized)return `<div class="panel" style="max-width:420px;margin:auto"><h2>${t('setup')}</h2><div class="mut">${esc(st.email)}</div><label>${t('password')}</label><input id="ap" type="password"><br><br><button class="btn" onclick="setupAdmin()">${t('save')}</button></div>`;
+    return login();
+  }
+  const tabs=['stats','hotels','rooms','trips','bookings','payments','customers'];
+  let h=`<div class="tabs">${tabs.map(x=>`<button class="${x===ATAB?'on':''}" onclick="ATAB='${x}';render()">${x==='stats'?t('admin'):t(x)}</button>`).join('')}</div>`;
+  if(ATAB==='stats'){const s=await api('adminStats');
+    h+=`<div class="stats">${[['hotels',s.hotels],['rooms',s.rooms],['trips',s.trips],['customers',s.customers],['bookings',s.bookings],['confirmed',s.confirmed],['pending',s.pending],['cancelled',s.cancelled],['revenue',money(s.revenue)]].map(([k,v])=>`<div class="stat">${t(k)}<b>${v}</b></div>`).join('')}</div>`;return h}
+  const rows=await api('adminList',{table:ATAB});
+  window.ROWS=rows;
+  if(FORMS[ATAB]){
+    h+=`<button class="btn" onclick="editRec(null)">+ ${t('add')}</button><br><br><div class="tw"><table><tr><th>ID</th><th>${t('name')}</th><th>${t('status')}</th><th></th></tr>${rows.filter(r=>r.status!=='deleted').map(r=>`<tr><td>${esc(r.id)}</td><td>${esc(r.nameAr||r.titleAr)} / ${esc(r.nameEn||r.titleEn)}</td><td>${esc(r.status)}</td><td><button class="btn s" onclick="editRec('${r.id}')">${t('edit')}</button> <button class="btn r" onclick="delRec('${r.id}')">${t('del')}</button></td></tr>`).join('')}</table></div>`;
+  }else if(ATAB==='bookings'){
+    h+=`<div class="tw"><table><tr><th>${t('ref')}</th><th>${t('item')}</th><th>User</th><th>${t('date')}</th><th>${t('total')}</th><th>${t('paid')}</th><th>${t('status')}</th><th></th></tr>${rows.slice().reverse().map(b=>`<tr><td>${esc(b.ref)}</td><td>${esc(b.itemNameEn)}</td><td>${esc(b.userId)}</td><td>${esc(b.checkIn)}</td><td>${money(b.total)}</td><td>${money(b.paid)}</td><td>${status(b.status)}</td><td><select onchange="setBS('${b.id}',this.value)">${['pending','confirmed','completed','cancelled'].map(s=>`<option value="${s}" ${s===b.status?'selected':''}>${t(s)}</option>`).join('')}</select> <button class="btn" onclick="recPay('${b.id}')">${t('record')}</button></td></tr>`).join('')}</table></div>`;
+  }else if(ATAB==='payments'){
+    h+=`<div class="tw"><table><tr><th>ID</th><th>Booking</th><th>${t('amount')}</th><th>${t('method')}</th><th>${t('status')}</th><th>${t('date')}</th></tr>${rows.slice().reverse().map(p=>`<tr><td>${esc(p.id)}</td><td>${esc(p.bookingId)}</td><td>${money(p.amount)}</td><td>${esc(p.method)}</td><td>${esc(p.status)}</td><td>${esc(String(p.paidAt).slice(0,16))}</td></tr>`).join('')}</table></div>`;
+  }else{
+    h+=`<div class="tw"><table><tr><th>${t('name')}</th><th>${t('email')}</th><th>${t('phone')}</th><th>${t('status')}</th><th></th></tr>${rows.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${esc(u.phone)}</td><td>${esc(u.role)} / ${esc(u.status)}</td><td>${u.role==='customer'?`<button class="btn s" onclick="setUS('${u.id}','${u.status==='active'?'blocked':'active'}')">${u.status==='active'?t('block'):t('unblock')}</button>`:''}</td></tr>`).join('')}</table></div>`;
+  }
+  return h;
+}
+async function setupAdmin(){try{await api('setupAdmin',{password:ap.value});toast('OK');go('admin')}catch(e){toast(e.message)}}
+async function setBS(id,s){try{await api('adminBookingStatus',{id,status:s});toast('OK');render()}catch(e){toast(e.message)}}
+async function setUS(id,s){try{await api('adminUserStatus',{id,status:s});render()}catch(e){toast(e.message)}}
+async function recPay(id){const a=prompt(t('amount'));if(!a)return;try{await api('adminRecordPayment',{bookingId:id,amount:a,method:'cash'});toast('OK');render()}catch(e){toast(e.message)}}
+async function delRec(id){if(!confirm(t('del')+'?'))return;try{await api('adminDelete',{table:ATAB,id});render()}catch(e){toast(e.message)}}
+async function editRec(id){
+  const rec=id?ROWS.find(r=>r.id===id):{};
+  const hs=CAT.hotels;
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div><h3>${id?t('edit'):t('add')}</h3>${FORMS[ATAB].map(([k,lab,ty])=>{
+    const v=esc(rec[k]==null?'':rec[k]);
+    if(ty==='select:hotels')return `<label>${t(lab)}</label><select data-k="${k}">${hs.map(h=>`<option value="${h.id}" ${h.id===rec[k]?'selected':''}>${esc(h.nameEn)}</option>`).join('')}</select>`;
+    return `<label>${t(lab)} (${k})</label><input data-k="${k}" type="${ty||'text'}" value="${v}">`}).join('')}<br><button class="btn" id="sv">${t('save')}</button> <button class="btn s" onclick="this.closest('.modal').remove()">${t('close')}</button></div>`;
+  document.body.appendChild(m);
+  document.getElementById('sv').onclick=async()=>{
+    const r=Object.assign({},id?{id}:{});m.querySelectorAll('[data-k]').forEach(i=>r[i.dataset.k]=i.value);
+    try{await api('adminSave',{table:ATAB,record:r});m.remove();CAT=null;render()}catch(e){toast(e.message)}};
+}
+setLang(L);
+</script>
+</body>
+</html>
