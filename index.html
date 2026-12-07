@@ -129,7 +129,7 @@ async function render(){
     const v={home,hotels,hotel,trips,trip,login,register,mybk,admin}[VIEW];
     app.innerHTML=await v();
     if(window.after){window.after();window.after=null}
-  }catch(e){const m=(e&&e.name==='AbortError')?t('slow'):(e&&e.message?e.message:t('loadFail'));app.innerHTML='<div class="panel" style="max-width:520px;margin:40px auto;text-align:center"><p style="font-size:15px;line-height:1.7">'+esc(m)+'</p><button class="btn" onclick="retryLoad()">'+t('retry')+'</button></div>'}
+  }catch(e){const raw=(e&&e.message)||'';const net=(e&&(e.name==='AbortError'||e instanceof TypeError||/failed to fetch|load failed|networkerror|network request failed/i.test(raw)));const m=net?(e.name==='AbortError'?t('slow'):t('loadFail')):(raw||t('loadFail'));app.innerHTML='<div class="panel" style="max-width:520px;margin:40px auto;text-align:center"><p style="font-size:15px;line-height:1.7">'+esc(m)+'</p><button class="btn" onclick="retryLoad()">'+t('retry')+'</button></div>'}
 }
 function stars(n){return '<span class="stars">'+'★'.repeat(n)+'</span>'}
 function hotelCard(h){
