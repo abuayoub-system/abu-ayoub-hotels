@@ -68,6 +68,7 @@ footer{text-align:center;padding:24px;color:var(--mut);font-size:14px;border-top
 <div id="toast"></div>
 <script>
 const API = "https://script.google.com/macros/s/AKfycbxAtCdxtTRtaMOwj3i-frYPqYWxnh6F4pRsXfQQd2m4BTpF2BLJf-w7e247wBWt-iJlmg/exec";
+const SB = "https://lrfkqbbgnwczjfnxgnqb.supabase.co", SBK = "sb_publishable_3VezI8tVvnIlvw91f1pvLQ_jyFEgcZR";
 let L = localStorage.lang || 'ar', TOKEN = sessionStorage.linkTok || localStorage.token || '', USER = null, CAT = null, VIEW = 'home', PARAM = null;
 const T = {
  home:['الرئيسية','Home'],hotels:['الفنادق','Hotels'],trips:['الرحلات','Trips'],mybk:['حجوزاتي','My bookings'],admin:['لوحة الإدارة','Admin'],
@@ -119,14 +120,25 @@ function nav(){
 async function logout(){try{await api('logout')}catch(e){}TOKEN='';USER=null;localStorage.removeItem('token');sessionStorage.removeItem('linkTok');go('home')}
 function skel(){let h='<div class="sk-note">'+t('loading')+'</div><div class="grid">';for(let i=0;i<6;i++)h+='<div class="card sk"><div class="sk-img"></div><div class="b"><div class="sk-line"></div><div class="sk-line s2"></div><div class="sk-line s3"></div></div></div>';return h+'</div>'}
 function retryLoad(){CAT=null;render()}
+async function getCatalog(){
+  const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),8000);
+  try{
+    const r=await fetch(SB+'/rest/v1/rpc/catalog',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:'{}',signal:ctl.signal});
+    if(!r.ok) throw new Error('sb'+r.status);
+    const j=await r.json();
+    if(!j||!j.hotels||!j.rooms||!j.trips) throw new Error('shape');
+    return j;
+  }catch(e){ return await api('catalog'); }
+  finally{ clearTimeout(to); }
+}
 function catSave(c){try{localStorage.cat=JSON.stringify({t:Date.now(),d:c})}catch(e){}}
 function catLoad(){try{const o=JSON.parse(localStorage.cat||'null');if(o&&o.d&&o.d.hotels&&o.d.rooms&&o.d.trips&&Date.now()-o.t<86400000)return o.d}catch(e){}return null}
-function catRefresh(){api('catalog').then(d=>{CAT=d;catSave(d);if(['home','hotels','hotel','trips','trip'].indexOf(VIEW)>=0)render()}).catch(()=>{})}
+function catRefresh(){getCatalog().then(d=>{CAT=d;catSave(d);if(['home','hotels','hotel','trips','trip'].indexOf(VIEW)>=0)render()}).catch(()=>{})}
 async function render(){
   const app=document.getElementById('app');
   if(!CAT){ try{nav()}catch(e){} app.innerHTML=skel(); }
   try{
-    if(!CAT){CAT=await api('catalog');catSave(CAT)}
+    if(!CAT){CAT=await getCatalog();catSave(CAT)}
     if(TOKEN&&!USER){try{USER=await api('me')}catch(e){}}
     nav();
     const v={home,hotels,hotel,trips,trip,login,register,mybk,admin}[VIEW];
