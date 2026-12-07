@@ -51,6 +51,11 @@ th{background:var(--navy);color:#fff}
 .modal>div{background:#fff;border-radius:16px;padding:20px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
 footer{text-align:center;padding:24px;color:var(--mut);font-size:14px;border-top:3px solid var(--gold);background:#fff}
 .stars{color:var(--gold)}
+.sk-note{font-size:13px;color:#6b7385;margin:6px 2px 14px}
+.sk-img{height:170px;background:linear-gradient(90deg,#eceae4 25%,#f6f4ef 37%,#eceae4 63%);background-size:400% 100%;animation:sh 1.4s ease infinite}
+.sk-line{height:12px;border-radius:6px;margin:10px 0;background:linear-gradient(90deg,#eceae4 25%,#f6f4ef 37%,#eceae4 63%);background-size:400% 100%;animation:sh 1.4s ease infinite}
+.sk-line.s2{width:60%}.sk-line.s3{width:35%}
+@keyframes sh{0%{background-position:100% 50%}100%{background-position:0 50%}}
 </style>
 </head>
 <body>
@@ -84,14 +89,17 @@ const T = {
  cancelled_ok:['تم الإلغاء','Cancelled'],fee:['رسوم','Fee'],refund:['مسترد','Refund'],hero1:['اكتشف مصر بأناقة','Discover Egypt in style'],hero2:['احجز فندقك ورحلتك السياحية في دقائق','Book your hotel and tour in minutes'],
  nameAr:['الاسم بالعربي','Name (AR)'],nameEn:['الاسم بالإنجليزي','Name (EN)'],descAr:['الوصف عربي','Description (AR)'],descEn:['الوصف إنجليزي','Description (EN)'],image:['رابط الصورة','Image URL'],
  type:['النوع','Type'],capacity:['السعة','Capacity'],units:['عدد الوحدات','Units'],amen:['المرافق','Amenities'],start:['تاريخ البدء','Start date'],cap:['الطاقة','Capacity'],
- price:['السعر','Price'],active:['فعّال','Active'],hid:['الفندق','Hotel'],unavailable:['غير متاح في هذه التواريخ','Not available for these dates'],links:['روابط الدخول','Access links'],newLink:['إنشاء لينك','Create link'],roleLink:['نوع الصلاحية','Access type'],guestView:['زائر (عرض فقط)','Guest (view only)'],hours:['صلاحية اللينك (ساعات)','Link validity (hours)'],linkExpired:['الرابط انتهى','This link has expired'],linkExpiredHint:['اللينك بيشتغل مرة واحدة والجلسة بتقفل مع التاب. اطلب لينك جديد من المسؤول.','Each link works once and the session ends with the tab. Ask the admin for a new link.'],viewOnly:['عرض فقط — لينك مؤقت','View only — temporary link'],copyLink:['انسخ اللينك','Copy link'],revoke:['إلغاء اللينك','Revoke'],used:['مستخدم','Used'],unused:['متاح','Available'],linkCopied:['تم نسخ اللينك','Link copied']
+ price:['السعر','Price'],active:['فعّال','Active'],hid:['الفندق','Hotel'],unavailable:['غير متاح في هذه التواريخ','Not available for these dates'],links:['روابط الدخول','Access links'],newLink:['إنشاء لينك','Create link'],roleLink:['نوع الصلاحية','Access type'],guestView:['زائر (عرض فقط)','Guest (view only)'],hours:['صلاحية اللينك (ساعات)','Link validity (hours)'],linkExpired:['الرابط انتهى','This link has expired'],linkExpiredHint:['اللينك بيشتغل مرة واحدة والجلسة بتقفل مع التاب. اطلب لينك جديد من المسؤول.','Each link works once and the session ends with the tab. Ask the admin for a new link.'],viewOnly:['عرض فقط — لينك مؤقت','View only — temporary link'],copyLink:['انسخ اللينك','Copy link'],revoke:['إلغاء اللينك','Revoke'],used:['مستخدم','Used'],unused:['متاح','Available'],linkCopied:['تم نسخ اللينك','Link copied'],loading:['جاري تحميل البيانات...','Loading data...'],slow:['الاتصال بطيء ولسه بنحاول نجيب البيانات','The connection is slow. Still trying...'],loadFail:['مش قادرين نجيب البيانات دلوقتي','Could not load the data right now'],retry:['إعادة المحاولة','Try again']
 };
 const t = k => (T[k]||[k,k])[L==='ar'?0:1];
 const pick = (o,k) => o[k+(L==='ar'?'Ar':'En')];
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(m){const e=document.getElementById('toast');e.textContent=m;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)}
 async function api(action,data={}){
-  const r = await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,token:TOKEN},data))});
+  const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),12000);
+  let r;
+  try{ r = await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,token:TOKEN},data)),signal:ctl.signal}); }
+  finally{ clearTimeout(to); }
   const j = await r.json();
   if(!j.ok){ if(j.error==='AUTH'){TOKEN='';USER=null;localStorage.removeItem('token');render();throw new Error(t('loginFirst'))} throw new Error(j.error) }
   return j.data;
@@ -109,8 +117,11 @@ function nav(){
   document.getElementById('brand').textContent=CAT?CAT.settings['brand'+(L==='ar'?'Ar':'En')]:'';
 }
 async function logout(){try{await api('logout')}catch(e){}TOKEN='';USER=null;localStorage.removeItem('token');sessionStorage.removeItem('linkTok');go('home')}
+function skel(){let h='<div class="sk-note">'+t('loading')+'</div><div class="grid">';for(let i=0;i<6;i++)h+='<div class="card sk"><div class="sk-img"></div><div class="b"><div class="sk-line"></div><div class="sk-line s2"></div><div class="sk-line s3"></div></div></div>';return h+'</div>'}
+function retryLoad(){CAT=null;render()}
 async function render(){
   const app=document.getElementById('app');
+  if(!CAT){ try{nav()}catch(e){} app.innerHTML=skel(); }
   try{
     if(!CAT) CAT=await api('catalog');
     if(TOKEN&&!USER){try{USER=await api('me')}catch(e){}}
@@ -118,7 +129,7 @@ async function render(){
     const v={home,hotels,hotel,trips,trip,login,register,mybk,admin}[VIEW];
     app.innerHTML=await v();
     if(window.after){window.after();window.after=null}
-  }catch(e){app.innerHTML=`<div class="panel">${esc(e.message)}</div>`}
+  }catch(e){const m=(e&&e.name==='AbortError')?t('slow'):(e&&e.message?e.message:t('loadFail'));app.innerHTML='<div class="panel" style="max-width:520px;margin:40px auto;text-align:center"><p style="font-size:15px;line-height:1.7">'+esc(m)+'</p><button class="btn" onclick="retryLoad()">'+t('retry')+'</button></div>'}
 }
 function stars(n){return '<span class="stars">'+'★'.repeat(n)+'</span>'}
 function hotelCard(h){
