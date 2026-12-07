@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Abu Ayoub Hotels & Tours</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--navy:#0b1f3f;--navy2:#13305e;--gold:#c9a24b;--gold2:#e6c878;--bg:#f5f3ee;--ink:#1a2233;--mut:#6b7385;--red:#b3392f;--grn:#2e7d4f}
 *{box-sizing:border-box}
@@ -138,7 +138,7 @@ async function render(){
   const app=document.getElementById('app');
   if(!CAT){ try{nav()}catch(e){} app.innerHTML=skel(); }
   try{
-    if(!CAT){CAT=await getCatalog();catSave(CAT)}
+    if(!CAT){CAT=await (CAT_P||getCatalog());CAT_P=null;catSave(CAT)}
     if(TOKEN&&!USER){try{USER=await api('me')}catch(e){}}
     nav();
     const v={home,hotels,hotel,trips,trip,login,register,mybk,admin}[VIEW];
@@ -149,9 +149,9 @@ async function render(){
 function stars(n){return '<span class="stars">'+'★'.repeat(n)+'</span>'}
 function hotelCard(h){
   const rs=CAT.rooms.filter(r=>r.hotelId===h.id), min=rs.length?Math.min(...rs.map(r=>r.pricePerNight)):0;
-  return `<div class="card"><img src="${esc(h.image)}" alt="" loading="lazy"><div class="b"><h3>${esc(pick(h,'name'))}</h3><div>${stars(h.stars)} <span class="mut">${esc(h.city)}</span></div><div class="mut">${esc(pick(h,'desc'))}</div><div class="price">${min?money(min)+' '+t('perNight'):''}</div><button class="btn" onclick="go('hotel','${h.id}')">${t('details')}</button></div></div>`}
+  return `<div class="card"><img src="${esc(img(h.image))}" alt="" loading="lazy" decoding="async"><div class="b"><h3>${esc(pick(h,'name'))}</h3><div>${stars(h.stars)} <span class="mut">${esc(h.city)}</span></div><div class="mut">${esc(pick(h,'desc'))}</div><div class="price">${min?money(min)+' '+t('perNight'):''}</div><button class="btn" onclick="go('hotel','${h.id}')">${t('details')}</button></div></div>`}
 function tripCard(x){
-  return `<div class="card"><img src="${esc(x.image)}" alt="" loading="lazy"><div class="b"><h3>${esc(pick(x,'title'))}</h3><div class="mut">${esc(x.destination)} • ${x.days} ${t('days')} • ${esc(x.startDate)}</div><div class="mut">${esc(pick(x,'desc'))}</div><div class="price">${money(x.pricePerPerson)} ${t('perPerson')}</div><div class="mut">${x.seatsLeft} ${t('seats')}</div><button class="btn" onclick="go('trip','${x.id}')">${t('details')}</button></div></div>`}
+  return `<div class="card"><img src="${esc(img(x.image))}" alt="" loading="lazy" decoding="async"><div class="b"><h3>${esc(pick(x,'title'))}</h3><div class="mut">${esc(x.destination)} • ${x.days} ${t('days')} • ${esc(x.startDate)}</div><div class="mut">${esc(pick(x,'desc'))}</div><div class="price">${money(x.pricePerPerson)} ${t('perPerson')}</div><div class="mut">${x.seatsLeft} ${t('seats')}</div><button class="btn" onclick="go('trip','${x.id}')">${t('details')}</button></div></div>`}
 async function home(){
   return `<div class="hero"><h1>${t('hero1')}</h1><p>${t('hero2')}</p><button class="btn" onclick="go('hotels')">${t('hotels')}</button> <button class="btn s" style="border:1px solid var(--gold)" onclick="go('trips')">${t('trips')}</button></div>
   <h2>${t('hotels')}</h2><div class="grid">${CAT.hotels.slice(0,3).map(hotelCard).join('')}</div>
@@ -167,9 +167,9 @@ async function hotels(){
 async function hotel(){
   const h=CAT.hotels.find(x=>x.id===PARAM), rs=CAT.rooms.filter(r=>r.hotelId===h.id);
   const today=new Date().toISOString().slice(0,10);
-  return `<div class="panel"><img src="${esc(h.image)}" style="width:100%;max-height:340px;object-fit:cover;border-radius:12px"><h2>${esc(pick(h,'name'))} ${stars(h.stars)}</h2><div class="mut">${esc(h.city)}</div><p>${esc(pick(h,'desc'))}</p><div class="mut"><b>${t('policy')}:</b> ${esc(CAT.settings['cancelPolicy'+(L==='ar'?'Ar':'En')])}</div></div>
+  return `<div class="panel"><img src="${esc(img(h.image))}" style="width:100%;max-height:340px;object-fit:cover;border-radius:12px" decoding="async" loading="lazy"><h2>${esc(pick(h,'name'))} ${stars(h.stars)}</h2><div class="mut">${esc(h.city)}</div><p>${esc(pick(h,'desc'))}</p><div class="mut"><b>${t('policy')}:</b> ${esc(CAT.settings['cancelPolicy'+(L==='ar'?'Ar':'En')])}</div></div>
   <div class="panel"><div class="row"><div><label>${t('checkin')}</label><input type="date" id="ci" min="${today}"></div><div><label>${t('checkout')}</label><input type="date" id="co" min="${today}"></div></div></div>
-  <div class="grid">${rs.map(r=>`<div class="card"><img src="${esc(r.image)}" loading="lazy"><div class="b"><h3>${esc(pick(r,'name'))}</h3><div class="mut">${t('capacity')}: ${r.capacity} • ${esc(pick(r,'amenities'))}</div><div class="price">${money(r.pricePerNight)} ${t('perNight')}</div><label>${t('guests')}</label><input type="number" min="1" max="${r.capacity}" value="1" id="g_${r.id}"><button class="btn" onclick="bookRoom('${r.id}')">${t('book')}</button></div></div>`).join('')}</div>`}
+  <div class="grid">${rs.map(r=>`<div class="card"><img src="${esc(img(r.image))}" loading="lazy" decoding="async"><div class="b"><h3>${esc(pick(r,'name'))}</h3><div class="mut">${t('capacity')}: ${r.capacity} • ${esc(pick(r,'amenities'))}</div><div class="price">${money(r.pricePerNight)} ${t('perNight')}</div><label>${t('guests')}</label><input type="number" min="1" max="${r.capacity}" value="1" id="g_${r.id}"><button class="btn" onclick="bookRoom('${r.id}')">${t('book')}</button></div></div>`).join('')}</div>`}
 async function bookRoom(id){
   if(!USER){toast(t('loginFirst'));return go('login')}
   const ci=document.getElementById('ci').value,co=document.getElementById('co').value;
@@ -182,7 +182,7 @@ async function bookRoom(id){
 async function trips(){return `<div class="grid">${CAT.trips.map(tripCard).join('')}</div>`}
 async function trip(){
   const x=CAT.trips.find(y=>y.id===PARAM);
-  return `<div class="panel"><img src="${esc(x.image)}" style="width:100%;max-height:340px;object-fit:cover;border-radius:12px"><h2>${esc(pick(x,'title'))}</h2><div class="mut">${esc(x.destination)} • ${x.days} ${t('days')} • ${esc(x.startDate)}</div><p>${esc(pick(x,'desc'))}</p><div class="price">${money(x.pricePerPerson)} ${t('perPerson')}</div><div class="mut">${x.seatsLeft} ${t('seats')}</div>
+  return `<div class="panel"><img src="${esc(img(x.image))}" style="width:100%;max-height:340px;object-fit:cover;border-radius:12px" decoding="async" loading="lazy"><h2>${esc(pick(x,'title'))}</h2><div class="mut">${esc(x.destination)} • ${x.days} ${t('days')} • ${esc(x.startDate)}</div><p>${esc(pick(x,'desc'))}</p><div class="price">${money(x.pricePerPerson)} ${t('perPerson')}</div><div class="mut">${x.seatsLeft} ${t('seats')}</div>
   <div class="mut"><b>${t('policy')}:</b> ${esc(CAT.settings['tripPolicy'+(L==='ar'?'Ar':'En')])}</div>
   <label>${t('travelers')}</label><input type="number" id="pax" min="1" max="${x.seatsLeft}" value="1"><br><br><button class="btn" onclick="bookTrip('${x.id}')">${t('book')}</button></div>`}
 async function bookTrip(id){
@@ -266,8 +266,11 @@ async function editRec(id){
 async function mkLink(){try{const r=await api('createLink',{role:document.getElementById('lkrole').value,hours:document.getElementById('lkh').value,maxOpens:document.getElementById('lkmax').value});const url=location.origin+location.pathname+'?k='+r.k;try{await navigator.clipboard.writeText(url);toast(t('linkCopied')+' ✓');}catch(e){toast(url)}render()}catch(e){toast(e.message)}}
 function cpLink(k){const url=location.origin+location.pathname+'?k='+k;navigator.clipboard.writeText(url).then(()=>toast(t('linkCopied')+' ✓')).catch(()=>toast(url))}
 async function rvLink(k){if(!confirm(t('revoke')+'?'))return;try{await api('revokeLink',{k:k});render()}catch(e){toast(e.message)}}
+const img=u=>{try{const s=String(u||'');if(s.indexOf('http')!==0)return s;const x=new URL(s);if(x.hostname.indexOf('unsplash.com')>=0){x.searchParams.set('w','800');x.searchParams.set('q','60');x.searchParams.set('auto','format');x.searchParams.set('fit','crop')}return x.toString()}catch(e){return u}};
+let CAT_P=null;
 (async function boot(){
   const cached=!!(CAT=catLoad());
+  if(!cached)CAT_P=getCatalog().catch(()=>null);
   const k=new URLSearchParams(location.search).get('k');
   if(!k){setLang(L);if(cached)catRefresh();return}
   try{
