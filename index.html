@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Abu Ayoub Hotels & Tours</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://lrfkqbbgnwczjfnxgnqb.supabase.co" crossorigin><link rel="preconnect" href="https://images.unsplash.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--navy:#0b1f3f;--navy2:#13305e;--gold:#c9a24b;--gold2:#e6c878;--bg:#f5f3ee;--ink:#1a2233;--mut:#6b7385;--red:#b3392f;--grn:#2e7d4f}
 *{box-sizing:border-box}
@@ -273,6 +273,7 @@ let CAT_P=null;
   if(!cached)CAT_P=getCatalog().catch(()=>null);
   const k=new URLSearchParams(location.search).get('k');
   if(!k){setLang(L);if(cached)catRefresh();return}
+  if(k){try{document.getElementById('app').innerHTML=skel()}catch(e){}}
   try{
     let r=null,viaRpc=false;
     try{
