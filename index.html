@@ -62,8 +62,8 @@ footer{text-align:center;padding:24px;color:var(--mut);font-size:14px;border-top
 <footer>Designed &amp; Developed by Abdullah Ayoub</footer>
 <div id="toast"></div>
 <script>
-const API = "https://script.google.com/macros/s/AKfycbxTTeGonGaWvL3ZGJ2gWxzEo4nW4a2QZPsD3V5EvStcccUGSxkPyJ8KcFBX1jYUClNDRg/exec";
-let L = localStorage.lang || 'ar', TOKEN = localStorage.token || '', USER = null, CAT = null, VIEW = 'home', PARAM = null;
+const API = "https://script.google.com/macros/s/AKfycbxAtCdxtTRtaMOwj3i-frYPqYWxnh6F4pRsXfQQd2m4BTpF2BLJf-w7e247wBWt-iJlmg/exec";
+let L = localStorage.lang || 'ar', TOKEN = sessionStorage.linkTok || localStorage.token || '', USER = null, CAT = null, VIEW = 'home', PARAM = null;
 const T = {
  home:['الرئيسية','Home'],hotels:['الفنادق','Hotels'],trips:['الرحلات','Trips'],mybk:['حجوزاتي','My bookings'],admin:['لوحة الإدارة','Admin'],
  login:['تسجيل الدخول','Login'],register:['إنشاء حساب','Register'],logout:['خروج','Logout'],
@@ -84,7 +84,7 @@ const T = {
  cancelled_ok:['تم الإلغاء','Cancelled'],fee:['رسوم','Fee'],refund:['مسترد','Refund'],hero1:['اكتشف مصر بأناقة','Discover Egypt in style'],hero2:['احجز فندقك ورحلتك السياحية في دقائق','Book your hotel and tour in minutes'],
  nameAr:['الاسم بالعربي','Name (AR)'],nameEn:['الاسم بالإنجليزي','Name (EN)'],descAr:['الوصف عربي','Description (AR)'],descEn:['الوصف إنجليزي','Description (EN)'],image:['رابط الصورة','Image URL'],
  type:['النوع','Type'],capacity:['السعة','Capacity'],units:['عدد الوحدات','Units'],amen:['المرافق','Amenities'],start:['تاريخ البدء','Start date'],cap:['الطاقة','Capacity'],
- price:['السعر','Price'],active:['فعّال','Active'],hid:['الفندق','Hotel'],unavailable:['غير متاح في هذه التواريخ','Not available for these dates']
+ price:['السعر','Price'],active:['فعّال','Active'],hid:['الفندق','Hotel'],unavailable:['غير متاح في هذه التواريخ','Not available for these dates'],links:['روابط الدخول','Access links'],newLink:['إنشاء لينك','Create link'],roleLink:['نوع الصلاحية','Access type'],guestView:['زائر (عرض فقط)','Guest (view only)'],hours:['صلاحية اللينك (ساعات)','Link validity (hours)'],linkExpired:['الرابط انتهى','This link has expired'],linkExpiredHint:['اللينك بيشتغل مرة واحدة والجلسة بتقفل مع التاب. اطلب لينك جديد من المسؤول.','Each link works once and the session ends with the tab. Ask the admin for a new link.'],viewOnly:['عرض فقط — لينك مؤقت','View only — temporary link'],copyLink:['انسخ اللينك','Copy link'],revoke:['إلغاء اللينك','Revoke'],used:['مستخدم','Used'],unused:['متاح','Available'],linkCopied:['تم نسخ اللينك','Link copied']
 };
 const t = k => (T[k]||[k,k])[L==='ar'?0:1];
 const pick = (o,k) => o[k+(L==='ar'?'Ar':'En')];
@@ -102,13 +102,13 @@ function go(v,p){VIEW=v;PARAM=p||null;window.scrollTo(0,0);render()}
 function stTag(s){return `<span class="tag ${esc(s)}">${esc(t(s))}</span>`}
 function nav(){
   let h=`<a onclick="go('home')">${t('home')}</a><a onclick="go('hotels')">${t('hotels')}</a><a onclick="go('trips')">${t('trips')}</a>`;
-  if(USER){ h+=`<a onclick="go('mybk')">${t('mybk')}</a>`; if(USER.role==='admin')h+=`<a onclick="go('admin')">${t('admin')}</a>`; h+=`<button onclick="logout()">${t('logout')} (${esc(USER.name)})</button>`}
+  if(USER){ if(USER.role!=='guest')h+=`<a onclick="go('mybk')">${t('mybk')}</a>`; if(USER.role==='admin')h+=`<a onclick="go('admin')">${t('admin')}</a>`; if(USER.role==='guest')h+=`<span class="mut" style="font-size:12px;padding:3px 10px;border:1px solid var(--gold);border-radius:12px">${t('viewOnly')}</span>`; h+=`<button onclick="logout()">${t('logout')} (${esc(USER.name)})</button>`}
   else h+=`<a onclick="go('login')">${t('login')}</a><a onclick="go('register')">${t('register')}</a>`;
   h+=`<button onclick="setLang('${L==='ar'?'en':'ar'}')">${L==='ar'?'English':'العربية'}</button>`;
   document.getElementById('nav').innerHTML=h;
   document.getElementById('brand').textContent=CAT?CAT.settings['brand'+(L==='ar'?'Ar':'En')]:'';
 }
-async function logout(){try{await api('logout')}catch(e){}TOKEN='';USER=null;localStorage.removeItem('token');go('home')}
+async function logout(){try{await api('logout')}catch(e){}TOKEN='';USER=null;localStorage.removeItem('token');sessionStorage.removeItem('linkTok');go('home')}
 async function render(){
   const app=document.getElementById('app');
   try{
@@ -197,8 +197,13 @@ async function admin(){
     if(!st.initialized)return `<div class="panel" style="max-width:420px;margin:auto"><h2>${t('setup')}</h2><div class="mut">${esc(st.email)}</div><label>${t('password')}</label><input id="ap" type="password"><br><br><button class="btn" onclick="setupAdmin()">${t('save')}</button></div>`;
     return login();
   }
-  const tabs=['stats','hotels','rooms','trips','bookings','payments','customers'];
+  const tabs=['stats','hotels','rooms','trips','bookings','payments','customers','links'];
   let h=`<div class="tabs">${tabs.map(x=>`<button class="${x===ATAB?'on':''}" onclick="ATAB='${x}';render()">${x==='stats'?t('admin'):t(x)}</button>`).join('')}</div>`;
+  if(ATAB==='links'){const ls=await api('listLinks');
+    h+=`<div class="panel"><div class="row"><div><label>${t('roleLink')}</label><select id="lkrole"><option value="guest">${t('guestView')}</option><option value="admin">Admin</option></select></div><div><label>${t('hours')}</label><input id="lkh" type="number" min="1" max="720" value="72"></div></div><br><button class="btn" onclick="mkLink()">${t('newLink')}</button></div>`;
+    h+=`<div class="tw"><table><tr><th>${t('copyLink')}</th><th>${t('roleLink')}</th><th>${t('date')}</th><th>${t('status')}</th><th></th></tr>`+ls.map(x=>`<tr><td style="font-family:monospace;font-size:12px">?k=${esc(String(x.k).slice(0,12))}…</td><td>${esc(x.role)}</td><td>${esc(String(x.expiresAt).slice(0,16).replace('T',' '))}</td><td>${x.usedAt?t('used'):(x.expired?t('linkExpired'):t('unused'))}</td><td><button class="btn s" onclick="cpLink('${esc(x.k)}')">${t('copyLink')}</button> <button class="btn r" onclick="rvLink('${esc(x.k)}')">${t('revoke')}</button></td></tr>`).join('')+`</table></div>`;
+    return h;
+  }
   if(ATAB==='stats'){const s=await api('adminStats');
     h+=`<div class="stats">${[['hotels',s.hotels],['rooms',s.rooms],['trips',s.trips],['customers',s.customers],['bookings',s.bookings],['confirmed',s.confirmed],['pending',s.pending],['cancelled',s.cancelled],['revenue',money(s.revenue)]].map(([k,v])=>`<div class="stat">${t(k)}<b>${v}</b></div>`).join('')}</div>`;return h}
   const rows=await api('adminList',{table:ATAB});
@@ -232,7 +237,23 @@ async function editRec(id){
     const r=Object.assign({},id?{id}:{});m.querySelectorAll('[data-k]').forEach(i=>r[i.dataset.k]=i.value);
     try{await api('adminSave',{table:ATAB,record:r});m.remove();CAT=null;render()}catch(e){toast(e.message)}};
 }
-setLang(L);
+async function mkLink(){try{const r=await api('createLink',{role:document.getElementById('lkrole').value,hours:document.getElementById('lkh').value});const url=location.origin+location.pathname+'?k='+r.k;try{await navigator.clipboard.writeText(url);toast(t('linkCopied')+' ✓');}catch(e){toast(url)}render()}catch(e){toast(e.message)}}
+function cpLink(k){const url=location.origin+location.pathname+'?k='+k;navigator.clipboard.writeText(url).then(()=>toast(t('linkCopied')+' ✓')).catch(()=>toast(url))}
+async function rvLink(k){if(!confirm(t('revoke')+'?'))return;try{await api('revokeLink',{k:k});render()}catch(e){toast(e.message)}}
+(async function boot(){
+  const k=new URLSearchParams(location.search).get('k');
+  if(!k){setLang(L);return}
+  try{
+    const r=await api('openLink',{k:k,t:sessionStorage.linkTok||''});
+    TOKEN=r.token;USER=r.user;sessionStorage.linkTok=r.token;
+    history.replaceState(null,'',location.pathname+location.hash);
+  }catch(e){
+    history.replaceState(null,'',location.pathname+location.hash);
+    document.getElementById('app').innerHTML='<div class="panel" style="text-align:center;padding:40px"><h2>'+t('linkExpired')+'</h2><p class="mut">'+t('linkExpiredHint')+'</p><a class="btn" style="display:inline-block;margin-top:12px;text-decoration:none" href="'+location.pathname+'">'+t('home')+'</a></div>';
+    nav();return;
+  }
+  setLang(L);
+})();
 </script>
 </body>
 </html>
