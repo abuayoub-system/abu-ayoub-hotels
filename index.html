@@ -271,7 +271,12 @@ async function rvLink(k){if(!confirm(t('revoke')+'?'))return;try{await api('revo
   const k=new URLSearchParams(location.search).get('k');
   if(!k){setLang(L);if(cached)catRefresh();return}
   try{
-    const r=await api('openLink',{k:k,t:sessionStorage.linkTok||''});
+    let r=null,viaRpc=false;
+    try{
+      const rr=await fetch(SB+'/rest/v1/rpc/open_link',{method:'POST',headers:{'apikey':SBK,'Authorization':'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify({p_k:k,p_t:sessionStorage.linkTok||''})});
+      if(rr.ok){const j=await rr.json();if(j&&typeof j.ok==='boolean'){viaRpc=true;if(!j.ok)throw new Error(j.error||'LINK_EXPIRED');r=j}}
+    }catch(e){if(viaRpc)throw e}
+    if(!r) r=await api('openLink',{k:k,t:sessionStorage.linkTok||''});
     TOKEN=r.token;USER=r.user;sessionStorage.linkTok=r.token;
     history.replaceState(null,'',location.pathname+location.hash);
   }catch(e){
