@@ -190,7 +190,7 @@ async function bookTrip(id){
   try{const b=await api('book',{type:'trip',itemId:id,travelers:document.getElementById('pax').value});CAT=null;toast(t('ref')+': '+b.ref);go('mybk')}catch(e){toast(e.message)}
 }
 async function login(){
-  return `<div class="panel" style="max-width:420px;margin:auto"><h2>${t('login')}</h2><label>${t('email')}</label><input id="e" type="email"><label>${t('password')}</label><input id="p" type="password"><br><br><button class="btn" onclick="doLogin()">${t('login')}</button> <a href="#" onclick="go('register');return false">${t('register')}</a><div class="mut" style="font-size:12px;margin-top:16px;padding-top:12px;border-top:1px solid #e3e3e3"><a href="#" onclick="go('admin');return false" style="color:inherit;text-decoration:underline">${t('adminSetup')}</a></div></div>`}
+  return `<div class="panel" style="max-width:420px;margin:auto"><h2>${t('login')}</h2><label>${t('email')}</label><input id="e" type="email"><label>${t('password')}</label><input id="p" type="password"><br><br><button class="btn" onclick="doLogin()">${t('login')}</button> <a href="#" onclick="go('register');return false">${t('register')}</a></div>`}
 async function doLogin(){try{const r=await api('login',{email:e.value,password:p.value});TOKEN=r.token;USER=r.user;localStorage.token=TOKEN;go(USER.role==='admin'?'admin':'home')}catch(x){toast(x.message)}}
 async function register(){
   return `<div class="panel" style="max-width:420px;margin:auto"><h2>${t('register')}</h2><label>${t('name')}</label><input id="n"><label>${t('email')}</label><input id="e" type="email"><label>${t('phone')}</label><input id="ph"><label>${t('password')}</label><input id="p" type="password"><br><br><button class="btn" onclick="doReg()">${t('register')}</button></div>`}
