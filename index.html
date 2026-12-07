@@ -119,11 +119,14 @@ function nav(){
 async function logout(){try{await api('logout')}catch(e){}TOKEN='';USER=null;localStorage.removeItem('token');sessionStorage.removeItem('linkTok');go('home')}
 function skel(){let h='<div class="sk-note">'+t('loading')+'</div><div class="grid">';for(let i=0;i<6;i++)h+='<div class="card sk"><div class="sk-img"></div><div class="b"><div class="sk-line"></div><div class="sk-line s2"></div><div class="sk-line s3"></div></div></div>';return h+'</div>'}
 function retryLoad(){CAT=null;render()}
+function catSave(c){try{localStorage.cat=JSON.stringify({t:Date.now(),d:c})}catch(e){}}
+function catLoad(){try{const o=JSON.parse(localStorage.cat||'null');if(o&&o.d&&o.d.hotels&&o.d.rooms&&o.d.trips&&Date.now()-o.t<86400000)return o.d}catch(e){}return null}
+function catRefresh(){api('catalog').then(d=>{CAT=d;catSave(d);if(['home','hotels','hotel','trips','trip'].indexOf(VIEW)>=0)render()}).catch(()=>{})}
 async function render(){
   const app=document.getElementById('app');
   if(!CAT){ try{nav()}catch(e){} app.innerHTML=skel(); }
   try{
-    if(!CAT) CAT=await api('catalog');
+    if(!CAT){CAT=await api('catalog');catSave(CAT)}
     if(TOKEN&&!USER){try{USER=await api('me')}catch(e){}}
     nav();
     const v={home,hotels,hotel,trips,trip,login,register,mybk,admin}[VIEW];
@@ -252,8 +255,9 @@ async function mkLink(){try{const r=await api('createLink',{role:document.getEle
 function cpLink(k){const url=location.origin+location.pathname+'?k='+k;navigator.clipboard.writeText(url).then(()=>toast(t('linkCopied')+' ✓')).catch(()=>toast(url))}
 async function rvLink(k){if(!confirm(t('revoke')+'?'))return;try{await api('revokeLink',{k:k});render()}catch(e){toast(e.message)}}
 (async function boot(){
+  const cached=!!(CAT=catLoad());
   const k=new URLSearchParams(location.search).get('k');
-  if(!k){setLang(L);return}
+  if(!k){setLang(L);if(cached)catRefresh();return}
   try{
     const r=await api('openLink',{k:k,t:sessionStorage.linkTok||''});
     TOKEN=r.token;USER=r.user;sessionStorage.linkTok=r.token;
@@ -264,6 +268,7 @@ async function rvLink(k){if(!confirm(t('revoke')+'?'))return;try{await api('revo
     nav();return;
   }
   setLang(L);
+  if(cached)catRefresh();
 })();
 </script>
 </body>
